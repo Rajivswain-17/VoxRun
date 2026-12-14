@@ -539,14 +539,31 @@ const views = {
   Report: report,
 };
 let observer;
+let layout = document.body.classList.contains('coral')
+  ? 'coral'
+  : document.body.classList.contains('studio')
+    ? 'studio'
+    : 'classic';
+$('#layout').onchange = (event) => {
+  layout = event.target.value;
+  render();
+};
 function render() {
   observer?.disconnect();
+  document.body.classList.toggle('studio', layout !== 'classic');
+  document.body.classList.toggle('coral', layout === 'coral');
+  $('#layout').value = layout;
   navigation();
+  main.classList.remove('coral-home');
   main.innerHTML = views[page]();
   if (page === 'Workflows' && $('[data-run]'))
     $('[data-run]').value = run.priority;
   if (page === 'Playground') {
-    observer = new ResizeObserver(drawVoice);
+    if (layout === 'studio') arrangeStudio();
+    if (layout === 'coral') arrangeCoral();
+    observer = new ResizeObserver(
+      { classic: drawVoice, studio: drawSpectrum, coral: drawCoral }[layout],
+    );
     observer.observe($('.stage'));
   }
 }
@@ -790,6 +807,12 @@ function beginNew() {
 
 let fresh = true;
 const actions = {
+  configure: () => {
+    const panel = $('#agent-options');
+    panel.hidden = !panel.hidden;
+    optionsVisible = !panel.hidden;
+    if (!panel.hidden) panel.scrollIntoView({ block: 'nearest' });
+  },
   menu: () => document.body.classList.toggle('open'),
   info: () =>
     modal(

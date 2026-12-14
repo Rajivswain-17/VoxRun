@@ -1,0 +1,128 @@
+// Reuse the existing conversation and workflow state across all three designs.
+function arrangeCoral() {
+  const grid = main.querySelector('.grid');
+  const stage = grid.querySelector('.stage');
+  const options = grid.querySelector('.stack .card');
+  const messages = grid.querySelector('.segment.card');
+  const prompts = grid.querySelector('.prompts');
+  const heading = main.querySelector('.heading');
+  const status = stage.querySelector('.stageTop');
+  const title = stage.querySelector('.center h2');
+  const hint = stage.querySelector('.center p');
+
+  main.classList.add('coral-home');
+  options.id = 'agent-options';
+  options.hidden = !optionsVisible;
+  heading.querySelector('h1').textContent = 'Voice playground';
+  heading.querySelector('p').textContent =
+    config.voice + '  /  ' + config.model;
+  heading
+    .querySelector('.actions')
+    .insertAdjacentHTML(
+      'afterbegin',
+      btn('configure', 'Configure', 'secondary', 'Settings'),
+    );
+  const artwork = document.createElement('div');
+  artwork.className = 'sound-art';
+  artwork.append(stage.querySelector('canvas'));
+  stage.prepend(artwork);
+  if (voice === 'idle') {
+    title.innerHTML = 'What should we<br><em>research?</em>';
+    hint.textContent =
+      'Talk to VoxRun or type a question to get a report with sources.';
+  }
+  status.insertAdjacentHTML(
+    'beforeend',
+    '<span class="voice-name">' +
+      escapeText(config.voice.split(' · ')[0]) +
+      '</span>',
+  );
+  const cards = document.createElement('div');
+  cards.className = 'floating';
+  const next =
+    run.status === 'Completed'
+      ? ['Report', 'Open report', 'file']
+      : run.status === 'Cancelled'
+        ? ['repeat', 'Run again', 'play']
+        : run.status === 'Paused'
+          ? ['pause', 'Resume run', 'play']
+          : run.status === 'Running'
+            ? ['advance', 'Finish next step', 'check']
+            : ['Workflows', 'View recovery', 'History'];
+  const percent = run.done * 20;
+  cards.innerHTML = `
+    <button class="float-card latest" data-action="Workflows">
+      <span class="split"><span class="row">${icon('Workflows')} Workflow #${run.id}</span>${icon('arrow')}</span>
+      <strong>${escapeText(run.topic)}</strong>
+      <span class="run-state">${run.status} · Worker ${run.worker}</span>
+    </button>
+    <button class="float-card gauge" data-action="${next[0]}">
+      <span class="split">Steps saved <b>${run.done} / 5</b></span>
+      <span class="dial" style="--progress:${percent * 1.8}deg"><strong>${percent}%</strong></span>
+      <span class="row">${icon(next[2])}${next[1]}</span>
+    </button>
+    <button class="float-card sample" data-action="Traces">
+      <span class="split"><span class="row">${icon('Traces')} Voice trace</span>${icon('arrow')}</span>
+      <strong>714 <small>ms</small></strong>
+      <span class="timing">${[146, 318, 182, 68].map((n) => '<i style="flex:' + n + '"></i>').join('')}</span>
+      <span>Sample time to first audio</span>
+    </button>`;
+  const promptTitle = prompts.previousElementSibling;
+  grid.replaceWith(stage);
+  stage.before(options);
+  if (messages) main.append(messages);
+  main.append(cards, promptTitle, prompts);
+}
+
+// A wireframe ring with a changing radius gives the voice surface its folded shape.
+function drawCoral() {
+  const canvas = $('.sound-art canvas');
+  if (!canvas) return;
+  const ratio = Math.min(devicePixelRatio, 2);
+  const width = canvas.clientWidth,
+    height = canvas.clientHeight;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  ctx.translate(width / 2, height / 2);
+  const radius = Math.min(width, height) * 0.335;
+  const tau = Math.PI * 2;
+  const gradient = ctx.createLinearGradient(-radius, -radius, radius, radius);
+  ['#fff4d9', '#ff9780', '#ff594e', '#ffb092', '#fff2de'].forEach((color, i) =>
+    gradient.addColorStop(i / 4, color),
+  );
+  ctx.strokeStyle = gradient;
+  for (let band = 0; band < 115; band++) {
+    const t = band / 114;
+    ctx.beginPath();
+    for (let k = 0; k <= 440; k++) {
+      const angle = (k * tau) / 440;
+      const wave =
+        Math.sin(angle * 3 + t * 4.5) + 0.42 * Math.cos(angle * 5 - t * 6);
+      const size = radius * (0.65 + 0.42 * t + 0.16 * wave);
+      const x =
+        size * Math.cos(angle) + 0.06 * radius * Math.sin(angle * 2 + t * 4);
+      const y = size * Math.sin(angle);
+      ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.lineWidth = 0.65;
+    ctx.globalAlpha = 0.25 + 0.45 * Math.pow(Math.cos(t * 9), 4);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#f4ede0';
+  const unit = radius / 105;
+  [8, 16, 31, 20, 42, 26, 12, 7].forEach((n, i) => {
+    ctx.beginPath();
+    ctx.roundRect(
+      (i * 8 - 30) * unit,
+      (-n * unit) / 2,
+      4 * unit,
+      n * unit,
+      3 * unit,
+    );
+    ctx.fill();
+  });
+}

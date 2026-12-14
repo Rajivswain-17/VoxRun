@@ -55,3 +55,9 @@ Restart the API with `npm start` in the first terminal. In the second, run `Invo
 **Observed in headless Chrome.** The demo showed Worker B taking over step 4 with three saved steps. We also exercised disconnect and reconnect, approval, evaluation comparison, memory editing and timeout recovery. This is evidence about the interface. The worker handoff, latency, evaluation scores, voice turns and email are scripted. No external services run. Reloading clears the session.
 
 **Open question.** Which inputs should invalidate saved steps? The prototype restarts planning after a revision. The implementation should determine whether a change affects the original sources, the analysis, or just the output format.
+
+### Comparing three ways to follow a run
+
+Classic puts agent settings beside the voice controls. Studio shows individual checkpoints there. Midnight Coral moves three controls onto floating cards for the workflow, saved steps and trace. On narrow screens the cards stack with the next action first.
+
+The layout selector reuses the same in-memory session. In Chrome we switched layouts, resumed a paused run, advanced its checkpoint and exercised the simulated interruption, failure recovery and approval flows. At 320 pixels all eight navigation views fit the available width. The voice graphic is decorative and the latency number is sample data.

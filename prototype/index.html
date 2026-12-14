@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>VoxRun · Playground</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="coral.css" />
   </head>
-  <body>
+  <body class="studio coral">
     <aside id="sidebar">
       <div id="brand">
         <span><i></i><i></i><i></i><i></i><i></i></span>VoxRun
@@ -25,6 +27,11 @@
       <header>
         <button id="menu" data-action="menu" aria-label="Navigation"></button>
         <div id="crumb"></div>
+        <select id="layout" aria-label="Choose layout">
+          <option value="coral">Midnight Coral</option>
+          <option value="classic">Classic</option>
+          <option value="studio">Studio</option>
+        </select>
         <button class="badge" data-action="info"><i></i> Demo mode</button>
         <button
           id="reset"
@@ -39,6 +46,8 @@
     <div role="status" id="notice"></div>
     <input type="file" hidden id="upload" accept=".txt,.pdf,.csv,.docx" />
     <input type="file" hidden id="dataset" accept=".json" />
+    <script src="studio.js"></script>
+    <script src="coral.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

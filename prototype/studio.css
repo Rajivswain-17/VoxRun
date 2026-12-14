@@ -1,0 +1,350 @@
+#layout {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--violet);
+}
+header .badge {
+  margin-left: 0;
+}
+@media (max-width: 510px) {
+  #layout svg,
+  #crumb {
+    display: none;
+  }
+}
+.studio {
+  color-scheme: dark;
+  --ink: #eef4f6;
+  --sub: #9faab7;
+  --line: #2b353e;
+  --violet: #6ce6c7;
+  --mist: #193832;
+  --panel: #151d24;
+  background: #0c1218;
+  color: var(--ink);
+  --nav: 108px;
+}
+.studio header,
+.studio aside {
+  background: #10171d;
+}
+.studio header {
+  height: 60px;
+}
+.studio main {
+  max-width: 1420px;
+  padding-top: 28px;
+}
+.studio #brand {
+  justify-content: center;
+  flex-direction: column;
+  font-size: 17px;
+  letter-spacing: -0.5px;
+  gap: 4px;
+}
+.studio #brand span {
+  background: #77edd0;
+}
+.studio #brand i {
+  background: #101d1d;
+}
+.studio .eyebrow {
+  color: #96a6b4;
+  font-size: 11px;
+}
+.studio nav .eyebrow {
+  font-size: 0;
+  margin: 14px 7px;
+  border-top: 1px solid var(--line);
+}
+.studio nav button,
+.studio footer button {
+  color: #a0adba;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 0;
+  font-size: 12px;
+}
+.studio nav button.active {
+  background: #19352f;
+  color: var(--violet);
+}
+.studio nav svg,
+.studio footer svg {
+  width: 20px;
+  height: 20px;
+}
+.studio .identity {
+  justify-content: center;
+}
+.studio .identity div {
+  display: none;
+}
+.studio .card,
+.studio .prompt,
+.studio dialog {
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 14px;
+}
+.studio .badge,
+.studio .secondary,
+.studio .composer,
+.studio select,
+.studio textarea,
+.studio .input,
+.studio .bubble {
+  background: #1a242d;
+  color: var(--ink);
+  border-color: #34414c;
+}
+.studio .badge i,
+.studio .dot,
+.studio .switch[aria-checked='true'] {
+  background: var(--violet);
+}
+.studio .bubble.user,
+.studio .ok,
+.studio .stageTop .tag {
+  background: var(--mist);
+  color: #9aeed7;
+}
+.studio .danger,
+.studio .warn {
+  background: #442f27;
+  color: #ffb390;
+}
+.studio button:hover {
+  background: #283942;
+  color: white;
+}
+.studio .primary,
+.studio .dark {
+  background: #77edd0;
+  color: #10231f;
+  border-radius: 9px;
+  box-shadow: none;
+}
+.studio .primary:hover,
+.studio .dark:hover {
+  background: #a9ffe7;
+}
+.studio .switch {
+  background: #4b5b69;
+}
+.studio .switch[aria-checked='true'] i {
+  background: #0a2920;
+}
+.studio .track {
+  background: #303d47;
+}
+.studio .track span {
+  background: var(--violet);
+}
+.studio .heading p {
+  font:
+    12px/1.7 Consolas,
+    monospace;
+  letter-spacing: 0.15px;
+}
+.studio .desk {
+  grid-template-columns: minmax(0, 1fr) 335px;
+}
+.studio .desk > div:first-child {
+  display: flex;
+  flex-direction: column;
+}
+.studio .transcript {
+  order: 1;
+  margin-top: 16px;
+}
+.studio .stage {
+  position: relative;
+  padding: 22px 24px;
+  background:
+    radial-gradient(ellipse at 45% 34%, #163536aa, transparent 60%),
+    linear-gradient(130deg, #121f26, #101820 60%, #161c2a);
+  border-color: #314249;
+  border-radius: 16px;
+}
+.studio .stageTop,
+.studio .composer button:first-child {
+  color: var(--sub);
+}
+.studio .stage canvas {
+  height: 195px;
+  top: 42px;
+}
+.studio .stage .ripple {
+  display: none;
+}
+.studio .stage::before {
+  content: '';
+  position: absolute;
+  inset: 48px 0 auto;
+  height: 180px;
+  z-index: -1;
+  background-image: radial-gradient(#748c9c66 0.8px, transparent 1px);
+  background-size: 13px 13px;
+  mask-image: linear-gradient(transparent, black, transparent);
+}
+.studio .center {
+  padding-top: 184px;
+}
+.studio .center h2 {
+  font-size: 27px;
+  font-weight: 550;
+}
+.studio .center p {
+  font-size: 14px;
+}
+.studio .composer {
+  background: #0c141b;
+  border-radius: 11px;
+  box-shadow: none;
+}
+.studio .composer:focus-within {
+  border-color: var(--violet);
+}
+.studio .prompt .symbol {
+  background: var(--mist);
+  color: var(--violet);
+}
+.studio .prompt:nth-child(2) .symbol {
+  background: #242d48;
+  color: #a2baff;
+}
+.studio .prompt:nth-child(3) .symbol {
+  background: #382d24;
+  color: #ffbd82;
+}
+.studio .prompt:hover {
+  border-color: var(--violet);
+}
+.studio .monitor {
+  padding: 18px 22px;
+}
+.monitor h2 {
+  font-size: 20px;
+  font-weight: 550;
+  margin: 10px 0 18px;
+}
+.monitor ol {
+  margin: 24px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.monitor li {
+  display: flex;
+  gap: 13px;
+  position: relative;
+  align-items: flex-start;
+  min-height: 66px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.monitor li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 0;
+  background: #3a4754;
+  width: 1px;
+}
+.monitor li.saved::before {
+  background: #368270;
+}
+.monitor li b {
+  border: 1px solid #40505d;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font:
+    12px Consolas,
+    monospace;
+}
+.monitor li.saved,
+.monitor li.current {
+  color: var(--ink);
+}
+.monitor .saved b {
+  background: var(--mist);
+  color: var(--violet);
+  border: none;
+}
+.monitor .current b {
+  color: var(--violet);
+  border-color: var(--violet);
+  box-shadow: 0 0 0 4px #71edcb12;
+}
+.monitor li > svg {
+  margin-left: auto;
+  color: var(--violet);
+}
+.monitor .actions {
+  border-top: 1px solid var(--line);
+  padding: 17px 0 8px;
+}
+.monitor .actions .primary {
+  flex: 1;
+}
+.monitor .split .link:last-child {
+  color: #ffb391;
+}
+.studio #notice {
+  background: #defff6;
+  color: #14241f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio .talking canvas {
+    animation: audioSignal 0.7s ease-in-out alternate infinite;
+  }
+  @keyframes audioSignal {
+    0% {
+      transform: scaleY(0.52);
+    }
+    60% {
+      transform: scaleY(1.1);
+    }
+    100% {
+      transform: scaleY(0.85);
+    }
+  }
+}
+@media (max-width: 1050px) {
+  .studio .desk {
+    grid-template-columns: minmax(0, 1fr) 288px;
+  }
+}
+@media (max-width: 960px) {
+  .studio aside {
+    width: 118px;
+  }
+}
+@media (max-width: 800px) {
+  .studio .desk {
+    grid-template-columns: 1fr;
+  }
+  .studio .stage {
+    padding: 16px;
+  }
+  .studio .stage canvas {
+    height: 160px;
+  }
+  .studio .center {
+    padding-top: 155px;
+  }
+  .studio .center h2 {
+    font-size: 23px;
+  }
+  .studio .heading p {
+    font-size: 11px;
+  }
+  .studio .desk > div:first-child {
+    display: block;
+  }
+}
