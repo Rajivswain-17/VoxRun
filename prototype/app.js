@@ -553,9 +553,11 @@ $('#layout').onchange = (event) => {
 function render() {
   observer?.disconnect();
   document.body.classList.toggle('studio', layout !== 'classic');
-  const floatingCards = layout === 'coral' || layout === 'forest';
+  const forest = layout === 'forest' || layout === 'sand';
+  const floatingCards = layout === 'coral' || forest;
   document.body.classList.toggle('coral', floatingCards);
-  document.body.classList.toggle('forest', layout === 'forest');
+  document.body.classList.toggle('forest', forest);
+  document.body.classList.toggle('sand', layout === 'sand');
   $('#layout').value = layout;
   navigation();
   main.classList.remove('coral-home');
@@ -571,6 +573,7 @@ function render() {
         studio: drawSpectrum,
         coral: drawCoral,
         forest: drawForest,
+        sand: drawForest,
       }[layout],
     );
     observer.observe($('.stage'));
@@ -661,7 +664,7 @@ function drawVoiceOrb(ctx, cx, cy, radius) {
   lens.addColorStop(1, '#fff8ff95');
   ctx.fillStyle = lens;
   ctx.fillRect(-90, -90, 180, 180);
-  ctx.fillStyle = 'white';
+  ctx.fillStyle = layout === 'sand' ? '#122b20' : 'white';
   [10, 23, 36, 21, 44, 31, 17, 9].forEach((n, i) => {
     const length = voice === 'speaking' ? n * 1.5 : n;
     ctx.beginPath();

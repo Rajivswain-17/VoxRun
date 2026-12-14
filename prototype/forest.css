@@ -1,3 +1,47 @@
+/* Sand uses the same voice and workflow controls with a warm two-colour palette. */
+body.forest.sand {
+  --violet: #e8dcc4;
+  --coral: #e8dcc4;
+  --mist: #355541;
+}
+.sand.forest .coral-home .stage {
+  background: radial-gradient(ellipse 85% 48% at 50% 112%, #e8dcc4 18%, transparent 98%),
+    linear-gradient(#1f3d2b 20%, #234634 70%, #79917a);
+}
+.sand.forest .stage .sound-art {
+  filter: grayscale(1) sepia(.4) brightness(1.03);
+}
+.sand.forest .stage .dark,
+.sand.forest .primary,
+.sand.forest .gauge,
+.sand.forest .stage .composer .primary {
+  background: #e8dcc4;
+  color: #173124;
+  border-color: #fff5de66;
+  box-shadow: 0 5px 20px #10271840;
+}
+.sand.forest .stage .dark:hover,
+.sand.forest .primary:hover,
+.sand.forest .gauge:hover {
+  background: #fff5de;
+  color: #173124;
+}
+.sand.forest .stage .composer {
+  background: #132d22df;
+  border-color: #eadfc457;
+}
+.sand.forest .stage .composer input::placeholder {color: #d6d2c1}
+.sand.forest .dial:before {
+  background: conic-gradient(from 270deg, #1f3d2b var(--progress), #bdb8a3 var(--progress));
+}
+.sand.forest .sample .timing i { background: #1f3d2b }
+.sand.forest .timing i:nth-child(odd) { background: #6b876c }
+.sand.forest #brand i,
+.sand.forest .switch[aria-checked='true'] i {background: #1f3d2b}
+.sand.forest nav button.active,
+.sand.forest .bubble.user,
+.sand.forest .prompt .symbol {color: #f5ebd5; background: #355541}
+.sand.forest :focus-visible {outline-color: #e8dcc4}
 body.forest {
   --navy: #1f3d2b;
   --cream: #e8dcc4;
