@@ -58,6 +58,8 @@ Restart the API with `npm start` in the first terminal. In the second, run `Invo
 
 ### Comparing five playground designs
 
+We added an accent picker to Forest & Sand so we could compare Apricot, Honey and Seafoam against Original without changing the layout. Chrome confirmed that each swatch applied its intended button color and the page fit at 320 pixels.
+
 Classic puts agent settings beside the voice controls. Studio shows individual checkpoints there. Midnight Coral moves three controls onto floating cards for the workflow, saved steps and trace. On narrow screens the cards stack with the next action first.
 
 Electric Forest reuses the Classic voice orb and centers it on a purple waveform above the three floating cards. It uses a forest green background and sand beige cards. In Chrome we switched through all four layouts, advanced the saved run and tried the simulated recovery flow. At 320 pixels the progress card appears first.

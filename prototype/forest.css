@@ -1,4 +1,26 @@
-/* Sand uses the same voice and workflow controls with a warm two-colour palette. */
+.sand [data-accent="Original"] { --accent: #e8dcc4 }
+[data-accent="Apricot"] { --accent: #ffa783 }
+[data-accent="Honey"] { --accent: #f3c365 }
+[data-accent="Seafoam"] { --accent: #8fdfc4 }
+.accents { display:flex; align-items:center; margin-right:8px; }
+.accents span { font-size:13px; color:var(--cream); min-width:66px }
+.accents button { width:34px; height:40px; padding:0 }
+.accents button::before {
+  content:""; width:20px; height:20px; border-radius:50%; background:var(--accent);
+}
+.accents button[aria-pressed=true]::before { outline:1px solid #fff9ed; outline-offset:3px }
+@media(pointer:coarse) {
+  .accents button {width:44px;height:44px}
+}
+.sand.forest[data-accent]:not([data-accent="Original"]) nav button.active {
+  color:var(--accent); background:color-mix(in srgb,var(--accent) 14%,#11291e);
+}
+.sand.forest[data-accent]:not([data-accent="Original"]) .dial:before {
+  background:conic-gradient(from 270deg,color-mix(in srgb,var(--accent) 64%,#251b0f) var(--progress), #bdb8a3 var(--progress));
+}
+.sand.forest .stage .dark:not(:hover), .sand.forest .primary:not(:hover),
+.sand.forest .stage .composer .primary:not(:hover) {background:var(--accent,#e8dcc4)}
+.sand.forest .track span {background:var(--accent,#e8dcc4)}
 body.forest.sand {
   --violet: #e8dcc4;
   --coral: #e8dcc4;

@@ -1,3 +1,29 @@
+function accentPicker() {
+  const picker = document.createElement('div');
+  picker.className = 'accents';
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', 'Accent color');
+  const label = document.createElement('span');
+  picker.append(label);
+  function selectAccent(name) {
+    document.body.dataset.accent = name;
+    label.textContent = name;
+    for (const button of picker.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.title === name));
+    }
+  }
+  for (const name of ['Original', 'Apricot', 'Honey', 'Seafoam']) {
+    const button = document.createElement('button');
+    button.title = name;
+    button.setAttribute('aria-label', name);
+    button.dataset.accent = name;
+    button.onclick = () => selectAccent(name);
+    picker.append(button);
+  }
+  selectAccent(document.body.dataset.accent || 'Apricot');
+  return picker;
+}
+
 // Reuse the conversation and workflow state across layouts.
 function arrangeCoral() {
   const grid = main.querySelector('.grid');
@@ -23,6 +49,7 @@ function arrangeCoral() {
       btn('configure', 'Configure', 'secondary', 'Settings'),
     );
   const artwork = document.createElement('div');
+  if (layout === 'sand') heading.querySelector('.actions').prepend(accentPicker());
   artwork.className = 'sound-art';
   artwork.append(stage.querySelector('canvas'));
   stage.prepend(artwork);
