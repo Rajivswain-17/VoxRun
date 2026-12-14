@@ -539,11 +539,13 @@ const views = {
   Report: report,
 };
 let observer;
-let layout = document.body.classList.contains('coral')
-  ? 'coral'
-  : document.body.classList.contains('studio')
-    ? 'studio'
-    : 'classic';
+let layout =
+  document.body.dataset.layout ||
+  (document.body.classList.contains('coral')
+    ? 'coral'
+    : document.body.classList.contains('studio')
+      ? 'studio'
+      : 'classic');
 $('#layout').onchange = (event) => {
   layout = event.target.value;
   render();
@@ -551,7 +553,9 @@ $('#layout').onchange = (event) => {
 function render() {
   observer?.disconnect();
   document.body.classList.toggle('studio', layout !== 'classic');
-  document.body.classList.toggle('coral', layout === 'coral');
+  const floatingCards = layout === 'coral' || layout === 'forest';
+  document.body.classList.toggle('coral', floatingCards);
+  document.body.classList.toggle('forest', layout === 'forest');
   $('#layout').value = layout;
   navigation();
   main.classList.remove('coral-home');
@@ -560,9 +564,14 @@ function render() {
     $('[data-run]').value = run.priority;
   if (page === 'Playground') {
     if (layout === 'studio') arrangeStudio();
-    if (layout === 'coral') arrangeCoral();
+    if (floatingCards) arrangeCoral();
     observer = new ResizeObserver(
-      { classic: drawVoice, studio: drawSpectrum, coral: drawCoral }[layout],
+      {
+        classic: drawVoice,
+        studio: drawSpectrum,
+        coral: drawCoral,
+        forest: drawForest,
+      }[layout],
     );
     observer.observe($('.stage'));
   }
@@ -604,6 +613,10 @@ function drawVoice() {
     ctx.lineWidth = 0.8;
     ctx.stroke();
   }
+  drawVoiceOrb(ctx, cx, cy, radius);
+}
+
+function drawVoiceOrb(ctx, cx, cy, radius) {
   ctx.translate(cx, cy);
   const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 1.42);
   glow.addColorStop(0.6, '#8666ff55');

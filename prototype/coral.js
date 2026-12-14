@@ -1,4 +1,4 @@
-// Reuse the existing conversation and workflow state across all three designs.
+// Reuse the conversation and workflow state across layouts.
 function arrangeCoral() {
   const grid = main.querySelector('.grid');
   const stage = grid.querySelector('.stage');
@@ -26,7 +26,7 @@ function arrangeCoral() {
   artwork.className = 'sound-art';
   artwork.append(stage.querySelector('canvas'));
   stage.prepend(artwork);
-  if (voice === 'idle') {
+  if (voice === 'idle' && layout === 'coral') {
     title.innerHTML = 'What should we<br><em>research?</em>';
     hint.textContent =
       'Talk to VoxRun or type a question to get a report with sources.';
@@ -72,6 +72,64 @@ function arrangeCoral() {
   stage.before(options);
   if (messages) main.append(messages);
   main.append(cards, promptTitle, prompts);
+}
+
+// The central controls stay clear while the wave rises towards both edges.
+function drawForest() {
+  const canvas = $('.sound-art canvas');
+  if (!canvas) return;
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const scale = Math.min(2, devicePixelRatio);
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  let seed = 42;
+  function random() {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  }
+  ctx.fillStyle = '#fff2d6';
+  for (let i = 0; i < width * 1.5; i++) {
+    const x = random() * width;
+    const y = random() * height;
+    const edge = Math.abs((2 * x) / width - 1);
+    ctx.globalAlpha = random() * edge ** 2 * 0.65;
+    ctx.beginPath();
+    ctx.arc(x, y, random() + 0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const gradient = ctx.createLinearGradient(0, 0, width, 0);
+  [
+    '#c5aaff',
+    '#a97aff',
+    '#d5bcff',
+    '#d5bcff',
+    '#a97aff',
+    '#e8dcc4',
+  ].forEach((color, index) => gradient.addColorStop(index / 5, color));
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = 0.9;
+  const center = $('.center');
+  const space = parseFloat(getComputedStyle(center).paddingTop);
+  const cy = center.offsetTop + space / 2;
+  const radius = Math.min(space * 0.39, width * 0.21);
+  ctx.globalAlpha = 0.24;
+  for (let i = 0; i < 48; i++) {
+    ctx.beginPath();
+    const phase = i / 47;
+    for (let x = 0; x <= width; x += 2) {
+      const t = x / width;
+      const wave =
+        Math.sin(t * 23 + phase * 4) * 0.09 +
+        Math.sin(t * 10 - phase * 2) * 0.1;
+      ctx.lineTo(x, cy + radius * (wave * 3 + (phase - 0.5) * 0.55));
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  drawVoiceOrb(ctx, width / 2, cy, radius);
 }
 
 // A wireframe ring with a changing radius gives the voice surface its folded shape.

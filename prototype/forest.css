@@ -1,0 +1,195 @@
+body.forest {
+  --navy: #1f3d2b;
+  --cream: #e8dcc4;
+  --coral: #8b5cf6;
+  --violet: #ceb9ff;
+  --ink: #f6eedc;
+  --sub: #bccdc0;
+  --panel: #1b3829;
+  --mist: #39304e;
+  background: #10271d;
+}
+.forest aside,
+.forest header {
+  background: #11291e;
+}
+.forest .badge,
+.forest .secondary,
+.forest .composer,
+.forest select,
+.forest textarea,
+.forest .input,
+.forest .bubble {
+  background: #224330;
+  color: var(--ink);
+}
+.forest .primary,
+.forest .dark {
+  background: #7142db;
+  color: white;
+}
+.forest .primary:hover,
+.forest .dark:hover {
+  background: #6031c5;
+  color: white;
+}
+.forest button:hover {
+  background: #314c3a;
+}
+.forest .bubble.user,
+.forest nav button.active,
+.forest .prompt:first-child .symbol {
+  background: var(--mist);
+  color: #dfd0ff;
+}
+.forest #brand i,
+.forest .switch[aria-checked='true'] i {
+  background: var(--ink);
+}
+.forest .track {
+  background: #395444;
+}
+.forest :focus-visible {
+  outline-color: #b797ff;
+}
+.forest input::placeholder {
+  color: #c9c4d1;
+}
+.forest .coral-home .stage {
+  background:
+    radial-gradient(
+      ellipse 54% 95% at 50% 108%,
+      #9b69fc 0%,
+      #7148c8 31%,
+      #493e7280 70%,
+      transparent 100%
+    ),
+    linear-gradient(#1f3d2b 4%, #203c39 42%, #323550 80%, #786493);
+  padding: 38px 5% 94px;
+  text-align: center;
+}
+.forest .stage:before {
+  display: none;
+}
+.forest .stage .sound-art {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  height: auto;
+  z-index: -1;
+}
+.forest .stage .sound-art canvas {
+  filter: none;
+}
+.forest .talking .sound-art canvas {
+  animation-name: forest-speech;
+}
+@keyframes forest-speech {
+  to {
+    transform: scale(1.04);
+    transform-origin: 50% 25%;
+    filter: drop-shadow(0 0 8px #a881ff);
+  }
+}
+.forest .stage .stageTop {
+  justify-content: space-between;
+}
+.forest .voice-name {display:none}
+.forest .stage .center .actions {
+  justify-content: center !important;
+}
+.forest .stageTop .tag {
+  background: #142e23;
+}
+.forest .stageTop .dot {
+  background: #65e6b2;
+}
+.forest .stage .center {
+  padding-top: 198px;
+  width: 100%;
+  text-align: center;
+}
+.forest .center h2 {
+  font:
+    600 clamp(32px, 3.1vw, 46px)/1.12 'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.055em;
+  color: var(--cream);
+}
+.forest .center em {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.forest .center p {
+  color: #f8efde;
+  margin: 18px auto 21px;
+  max-width: 470px;
+}
+.forest .stage .dark {
+  background: linear-gradient(165deg, #8b5cf6, #6636cb);
+  border: 1px solid #cbacff7a;
+  box-shadow: 0 3px 24px #8b5cf652;
+}
+.forest .stage .dark:hover {
+  background: #6440c8;
+}
+.forest .stage .composer {
+  margin: 18px auto 0;
+  background: #19172cbb;
+  max-width: 480px;
+  width: 100%;
+}
+.forest .stage .composer .primary {
+  background: var(--cream);
+  color: #1f3d2b;
+}
+.forest .stage > .row {
+  justify-content: center;
+}
+.forest .float-card {
+  background: linear-gradient(145deg, #fbf5e7, #e8dcc4);
+}
+.forest .gauge {
+  background: linear-gradient(150deg, #8b5cf6, #5c23c6 70%);
+  color: #fff9ed;
+  border-color: #cbb0ff85;
+  box-shadow: 0 10px 45px #6437c258;
+}
+.forest .gauge:hover {
+  background: #6731d4;
+  color: white;
+}
+.forest .dial:before {
+  background: conic-gradient(
+    from 270deg,
+    #fff9ed var(--progress),
+    #ffffff38 var(--progress)
+  );
+}
+.forest .timing i {
+  background: #8b5cf6;
+}
+.forest .timing i:nth-child(2) {
+  background: #5424b3;
+}
+.forest .timing i:nth-child(3) {
+  background: #aa84fc;
+}
+.forest .timing i:last-child {
+  background: #7650b0;
+}
+@media (max-width: 760px) {
+  .forest .coral-home .stage {
+    padding: 30px 5% 72px;
+  }
+  .forest .center h2 {
+    font-size: clamp(30px, 9vw, 48px);
+  }
+  .forest .stage .center {
+    padding-top: 164px;
+  }
+  .forest .stage .stageTop {
+    gap: 9px;
+  }
+}
