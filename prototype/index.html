@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>VoxRun · Playground</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside id="sidebar">
+      <div id="brand">
+        <span><i></i><i></i><i></i><i></i><i></i></span>VoxRun
+      </div>
+      <nav id="nav"></nav>
+      <footer>
+        <button data-action="Settings" id="prefs"></button>
+        <div class="identity">
+          <b>RS</b>
+          <div>Rajiv Swain<small>Personal workspace</small></div>
+        </div>
+      </footer>
+    </aside>
+    <div id="shade" data-action="menu"></div>
+    <div class="shell">
+      <header>
+        <button id="menu" data-action="menu" aria-label="Navigation"></button>
+        <div id="crumb"></div>
+        <button class="badge" data-action="info"><i></i> Demo mode</button>
+        <button
+          id="reset"
+          data-action="reset"
+          title="Reset demo"
+          aria-label="Reset demo"
+        ></button>
+      </header>
+      <main></main>
+    </div>
+    <dialog><div id="modal"></div></dialog>
+    <div role="status" id="notice"></div>
+    <input type="file" hidden id="upload" accept=".txt,.pdf,.csv,.docx" />
+    <input type="file" hidden id="dataset" accept=".json" />
+    <script src="app.js"></script>
+  </body>
+</html>

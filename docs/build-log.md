@@ -43,3 +43,15 @@ Restart the API with `npm start` in the first terminal. In the second, run `Invo
 **Open question for Phase 2.** What if Express saves the row and crashes before it can send the job to Redis? We need a way to find and schedule pending runs after a restart.
 
 **Later experiment.** Stop worker A during step 4. Use the run ID to trace which outputs worker B reused and which work it repeated. Check what happens if an external service finishes before a worker saves its result.
+
+## 2026-12-15 — Testing the product flow before connecting the workers
+
+**Problem.** How can a user see which work survived a failure? How can a developer investigate that same run?
+
+**Decision.** Open `prototype/index.html` directly in a browser. The playground, workflow view, history and traces share one in-memory run. Each completed step creates a simulated checkpoint. Manual step controls keep the demo at the exact point where we want to test a failure.
+
+**Walkthrough.** Start a voice session, interrupt the sample reply, revise the request and open Workflows. Finish three steps, then simulate a worker crash. Inspect the activity log and replay the trace. Finish the remaining steps and try the email approval dialog.
+
+**Observed in headless Chrome.** The demo showed Worker B taking over step 4 with three saved steps. We also exercised disconnect and reconnect, approval, evaluation comparison, memory editing and timeout recovery. This is evidence about the interface. The worker handoff, latency, evaluation scores, voice turns and email are scripted. No external services run. Reloading clears the session.
+
+**Open question.** Which inputs should invalidate saved steps? The prototype restarts planning after a revision. The implementation should determine whether a change affects the original sources, the analysis, or just the output format.
