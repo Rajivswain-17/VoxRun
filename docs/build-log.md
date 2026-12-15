@@ -1,5 +1,15 @@
 # VoxRun build log
 
+## 2026-12-15 — Planning how a saved run reaches a worker
+
+**Problem.** The API can commit a run and stop before Redis receives a job. How can the next process find that work?
+
+**Proposed decision.** Save the run and a dispatch record in the same PostgreSQL transaction. A relay can publish the saved run ID after Redis returns. The worker checks durable state before committing so a repeat delivery cannot complete the same fixture twice.
+
+**Observed evidence.** The Phase 1 endpoint code and schema match the API contract in the [technical blueprint](../SPEC.md). The API restart evidence is recorded below. We also inspected the prototype branch and its build log. Its workflow, voice and recovery evidence comes from browser simulations.
+
+**Remaining questions.** How quickly can the local relay pick up a row, and which lease settings give predictable recovery? The [first Phase 2 experiment](roadmap.md#first-phase-2-experiment) defines the rows and logs to capture once scheduling is implemented.
+
 ## 2026-12-14 — Choosing where a research request lives
 
 **Problem.** A user may close the browser while research continues. If the Express process also restarts, where can a worker find the original request?
