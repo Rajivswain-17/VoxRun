@@ -1,5 +1,31 @@
 # VoxRun build log
 
+## 2026-12-15 — Step 2.2: Redis in Docker
+
+**Question.** Can we remove the first job from a list, restart Redis, and still read the second job?
+
+**Setup.** Redis 7.4 runs on localhost port 6379. It records writes in an append-only file under /data on the redis-data volume. The noeviction policy prevents Redis from evicting queue keys when a configured memory limit is reached. Writes can fail at the limit.
+
+**Repeat in PowerShell** from the project root with Docker running and the local .env from Phase 1. Use these two disposable lesson keys on an empty lesson list.
+
+```powershell
+docker compose up -d --wait redis
+docker compose exec redis redis-cli PING
+docker compose exec redis redis-cli SET voxrun:lesson:status pending EX 600
+docker compose exec redis redis-cli RPUSH voxrun:lesson:jobs run-101 run-102
+docker compose exec redis redis-cli LPOP voxrun:lesson:jobs
+docker compose exec redis redis-cli EXPIRE voxrun:lesson:jobs 600
+docker compose restart redis
+docker compose exec redis redis-cli GET voxrun:lesson:status
+docker compose exec redis redis-cli LPOP voxrun:lesson:jobs
+docker compose exec redis redis-cli LLEN voxrun:lesson:jobs
+docker compose exec redis redis-cli DEL voxrun:lesson:status
+```
+
+**Observed.** PING returned PONG. RPUSH appended two IDs on the right. LPOP removed run-101 from the left. After a graceful restart, GET returned pending, LPOP returned run-102 and the remaining length was zero. We removed the temporary status key. Both test keys had a ten-minute expiry.
+
+**Next question.** If a process stops after LPOP but before finishing work, who remembers the removed job? This exercise used a plain list. We'll examine BullMQ's active job tracking after connecting TypeScript to Redis.
+
 ## 2026-12-14 — Choosing where a research request lives
 
 **Problem.** A user may close the browser while research continues. If the Express process also restarts, where can a worker find the original request?
