@@ -1,5 +1,15 @@
 # VoxRun build log
 
+## 2026-12-15 — Step 2.3 — Connecting TypeScript to Redis
+
+Step 2.2 tested Redis from inside its container. Could Node on the host reach the same service through Docker's published port?
+
+We shared the host and port in `src/redis.ts` and kept the short timeouts and disabled retries specific to the check. A unique key lets two checks run independently. Its 60-second expiry covers interrupted cleanup.
+
+With Redis running, `npm run check` passed and `npm run check:redis` received PONG, read back the sample string `pending`, deleted the key and confirmed the next read returned null. This experiment created no research run.
+
+Next question — Can BullMQ use this connection to queue a run ID for a separate worker?
+
 ## 2026-12-15 — Step 2.2: Redis in Docker
 
 **Question.** Can we remove the first job from a list, restart Redis, and still read the second job?
