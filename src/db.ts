@@ -4,7 +4,7 @@ import { Pool } from 'pg';
 // Express reuses database connections across requests.
 export const db = new Pool({
   host: '127.0.0.1',
-  port: 5433,
+  port: Number(process.env.VOXRUN_DB_PORT ?? 5433),
   database: 'voxrun',
   user: 'voxrun',
   password: process.env.VOXRUN_DB_PASSWORD,

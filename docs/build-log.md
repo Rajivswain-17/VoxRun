@@ -1,5 +1,53 @@
 # VoxRun build log
 
+## 2026-12-16 — Steps 2.4 through 2.9 — When Redis accepts a job and the relay dies
+
+**2.4 and 2.5.** We observed a waiting BullMQ job containing only a run ID. A separate Node worker completed the simulated task while Express was stopped. The simulation changes a database status and makes no paid calls.
+
+**2.6 and 2.7.** We saved the run and its dispatch in one SQL statement. A forced check constraint violation returned HTTP 500 and left both table counts unchanged. Repeated schema initialization produced one scheduling row for a legacy pending run.
+
+**2.8.** In the first isolated Docker test, POST returned 201 with Redis offline. Run `cf4ff8eb-d7c0-413c-9b6d-a8dbd8603987` was pending at 03:15:09.811 UTC. With Express down, the relay published dispatch `49f59956-939c-4541-804a-4b8f217cedcb` at 03:15:16.262 UTC. GET after restart showed completed.
+
+For run `7c1e860c-231e-45e2-bad8-02d604cca1fb`, the relay exited after Redis accepted dispatch `ef9ab3d8-5bd8-4c04-9bb9-b3ff104657d3`. The worker finished before the database recorded publication. Attempt two acknowledged the same dispatch at 03:15:24.778 UTC. A second job with a fresh ID left PostgreSQL row version 755 unchanged.
+
+**2.9.** TypeScript and Redis checks passed. Both Docker test runs passed. One healthy sample took 116 ms from creation to publication with 250 ms idle polling. The five-second claim allows retry after the three-second queue command timeout. Each test wait allows 20 seconds for recovery. These are local settings and observations. How should we recover a published job lost from Redis or one that exhausts retries? See the [study guide](phase-2.md).
+
+## 2026-12-15 — Step 2.3 — Connecting TypeScript to Redis
+
+Step 2.2 tested Redis from inside its container. Could Node on the host reach the same service through Docker's published port?
+
+We shared the host and port in `src/redis.ts` and kept the short timeouts and disabled retries specific to the check. A unique key lets two checks run independently. Its 60-second expiry covers interrupted cleanup.
+
+With Redis running, `npm run check` passed and `npm run check:redis` received PONG, read back the sample string `pending`, deleted the key and confirmed the next read returned null. This experiment created no research run.
+
+Next question — Can BullMQ use this connection to queue a run ID for a separate worker?
+
+## 2026-12-15 — Step 2.2: Redis in Docker
+
+**Question.** Can we remove the first job from a list, restart Redis, and still read the second job?
+
+**Setup.** Redis 7.4 runs on localhost port 6379. It records writes in an append-only file under /data on the redis-data volume. The noeviction policy prevents Redis from evicting queue keys when a configured memory limit is reached. Writes can fail at the limit.
+
+**Repeat in PowerShell** from the project root with Docker running and the local .env from Phase 1. Use these two disposable lesson keys on an empty lesson list.
+
+```powershell
+docker compose up -d --wait redis
+docker compose exec redis redis-cli PING
+docker compose exec redis redis-cli SET voxrun:lesson:status pending EX 600
+docker compose exec redis redis-cli RPUSH voxrun:lesson:jobs run-101 run-102
+docker compose exec redis redis-cli LPOP voxrun:lesson:jobs
+docker compose exec redis redis-cli EXPIRE voxrun:lesson:jobs 600
+docker compose restart redis
+docker compose exec redis redis-cli GET voxrun:lesson:status
+docker compose exec redis redis-cli LPOP voxrun:lesson:jobs
+docker compose exec redis redis-cli LLEN voxrun:lesson:jobs
+docker compose exec redis redis-cli DEL voxrun:lesson:status
+```
+
+**Observed.** PING returned PONG. RPUSH appended two IDs on the right. LPOP removed run-101 from the left. After a graceful restart, GET returned pending, LPOP returned run-102 and the remaining length was zero. We removed the temporary status key. Both test keys had a ten-minute expiry.
+
+**Next question.** If a process stops after LPOP but before finishing work, who remembers the removed job? This exercise used a plain list. We'll examine BullMQ's active job tracking after connecting TypeScript to Redis.
+
 ## 2026-12-15 — Planning how a saved run reaches a worker
 
 **Problem.** The API can commit a run and stop before Redis receives a job. How can the next process find that work?
@@ -9,6 +57,7 @@
 **Observed evidence.** The Phase 1 endpoint code and schema match the API contract in the [technical blueprint](../SPEC.md). The API restart evidence is recorded below. We also inspected the prototype branch and its build log. Its workflow, voice and recovery evidence comes from browser simulations.
 
 **Remaining questions.** How quickly can the local relay pick up a row, and which lease settings give predictable recovery? The [first Phase 2 experiment](roadmap.md#first-phase-2-experiment) defines the rows and logs to capture once scheduling is implemented.
+
 
 ## 2026-12-14 — Choosing where a research request lives
 

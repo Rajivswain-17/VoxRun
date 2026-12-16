@@ -10,9 +10,14 @@ app.post('/runs', async (req, res) => {
     return res.status(400).json({ error: 'Enter a topic between 1 and 500 characters.' });
   }
 
-  // Pass the topic separately so PostgreSQL treats it as data.
+  // One SQL statement commits both inserts together, even if Redis is offline.
   const result = await db.query(
-    'INSERT INTO runs (topic) VALUES ($1) RETURNING id, topic, status, created_at',
+    `WITH created AS (
+       INSERT INTO runs (topic) VALUES ($1) RETURNING id, topic, status, created_at
+     ), scheduled AS (
+       INSERT INTO outbox (run_id) SELECT id FROM created RETURNING run_id
+     )
+     SELECT created.* FROM created JOIN scheduled ON scheduled.run_id = created.id`,
     [topic],
   );
   const run = result.rows[0];
