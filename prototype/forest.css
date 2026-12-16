@@ -1,0 +1,261 @@
+.sand [data-accent="Original"] { --accent: #e8dcc4 }
+[data-accent="Apricot"] { --accent: #ffa783 }
+[data-accent="Honey"] { --accent: #f3c365 }
+[data-accent="Seafoam"] { --accent: #8fdfc4 }
+.accents { display:flex; align-items:center; margin-right:8px; }
+.accents span { font-size:13px; color:var(--cream); min-width:66px }
+.accents button { width:34px; height:40px; padding:0 }
+.accents button::before {
+  content:""; width:20px; height:20px; border-radius:50%; background:var(--accent);
+}
+.accents button[aria-pressed=true]::before { outline:1px solid #fff9ed; outline-offset:3px }
+@media(pointer:coarse) {
+  .accents button {width:44px;height:44px}
+}
+.sand.forest[data-accent]:not([data-accent="Original"]) nav button.active {
+  color:var(--accent); background:color-mix(in srgb,var(--accent) 14%,#11291e);
+}
+.sand.forest[data-accent]:not([data-accent="Original"]) .dial:before {
+  background:conic-gradient(from 270deg,color-mix(in srgb,var(--accent) 64%,#251b0f) var(--progress), #bdb8a3 var(--progress));
+}
+.sand.forest .stage .dark:not(:hover), .sand.forest .primary:not(:hover),
+.sand.forest .stage .composer .primary:not(:hover) {background:var(--accent,#e8dcc4)}
+.sand.forest .track span {background:var(--accent,#e8dcc4)}
+body.forest.sand {
+  --violet: #e8dcc4;
+  --coral: #e8dcc4;
+  --mist: #355541;
+}
+.sand.forest .coral-home .stage {
+  background: radial-gradient(ellipse 85% 48% at 50% 112%, #e8dcc4 18%, transparent 98%),
+    linear-gradient(#1f3d2b 20%, #234634 70%, #79917a);
+}
+.sand.forest .stage .sound-art {
+  filter: grayscale(1) sepia(.4) brightness(1.03);
+}
+.sand.forest .stage .dark,
+.sand.forest .primary,
+.sand.forest .gauge,
+.sand.forest .stage .composer .primary {
+  background: #e8dcc4;
+  color: #173124;
+  border-color: #fff5de66;
+  box-shadow: 0 5px 20px #10271840;
+}
+.sand.forest .stage .dark:hover,
+.sand.forest .primary:hover,
+.sand.forest .gauge:hover {
+  background: #fff5de;
+  color: #173124;
+}
+.sand.forest .stage .composer {
+  background: #132d22df;
+  border-color: #eadfc457;
+}
+.sand.forest .stage .composer input::placeholder {color: #d6d2c1}
+.sand.forest .dial:before {
+  background: conic-gradient(from 270deg, #1f3d2b var(--progress), #bdb8a3 var(--progress));
+}
+.sand.forest .sample .timing i { background: #1f3d2b }
+.sand.forest .timing i:nth-child(odd) { background: #6b876c }
+.sand.forest #brand i,
+.sand.forest .switch[aria-checked='true'] i {background: #1f3d2b}
+.sand.forest nav button.active,
+.sand.forest .bubble.user,
+.sand.forest .prompt .symbol {color: #f5ebd5; background: #355541}
+.sand.forest :focus-visible {outline-color: #e8dcc4}
+body.forest {
+  --navy: #1f3d2b;
+  --cream: #e8dcc4;
+  --coral: #8b5cf6;
+  --violet: #ceb9ff;
+  --ink: #f6eedc;
+  --sub: #bccdc0;
+  --panel: #1b3829;
+  --mist: #39304e;
+  background: #10271d;
+}
+.forest aside,
+.forest header {
+  background: #11291e;
+}
+.forest .badge,
+.forest .secondary,
+.forest .composer,
+.forest select,
+.forest textarea,
+.forest .input,
+.forest .bubble {
+  background: #224330;
+  color: var(--ink);
+}
+.forest .primary,
+.forest .dark {
+  background: #7142db;
+  color: white;
+}
+.forest .primary:hover,
+.forest .dark:hover {
+  background: #6031c5;
+  color: white;
+}
+.forest button:hover {
+  background: #314c3a;
+}
+.forest .bubble.user,
+.forest nav button.active,
+.forest .prompt:first-child .symbol {
+  background: var(--mist);
+  color: #dfd0ff;
+}
+.forest #brand i,
+.forest .switch[aria-checked='true'] i {
+  background: var(--ink);
+}
+.forest .track {
+  background: #395444;
+}
+.forest :focus-visible {
+  outline-color: #b797ff;
+}
+.forest input::placeholder {
+  color: #c9c4d1;
+}
+.forest .coral-home .stage {
+  background:
+    radial-gradient(
+      ellipse 54% 95% at 50% 108%,
+      #9b69fc 0%,
+      #7148c8 31%,
+      #493e7280 70%,
+      transparent 100%
+    ),
+    linear-gradient(#1f3d2b 4%, #203c39 42%, #323550 80%, #786493);
+  padding: 38px 5% 94px;
+  text-align: center;
+}
+.forest .stage:before {
+  display: none;
+}
+.forest .stage .sound-art {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  height: auto;
+  z-index: -1;
+}
+.forest .stage .sound-art canvas {
+  filter: none;
+}
+.forest .talking .sound-art canvas {
+  animation-name: forest-speech;
+}
+@keyframes forest-speech {
+  to {
+    transform: scale(1.04);
+    transform-origin: 50% 25%;
+    filter: drop-shadow(0 0 8px #a881ff);
+  }
+}
+.forest .stage .stageTop {
+  justify-content: space-between;
+}
+.forest .voice-name {display:none}
+.forest .stage .center .actions {
+  justify-content: center !important;
+}
+.forest .stageTop .tag {
+  background: #142e23;
+}
+.forest .stageTop .dot {
+  background: #65e6b2;
+}
+.forest .stage .center {
+  padding-top: 198px;
+  width: 100%;
+  text-align: center;
+}
+.forest .center h2 {
+  font:
+    600 clamp(32px, 3.1vw, 46px)/1.12 'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.055em;
+  color: var(--cream);
+}
+.forest .center em {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.forest .center p {
+  color: #f8efde;
+  margin: 18px auto 21px;
+  max-width: 470px;
+}
+.forest .stage .dark {
+  background: linear-gradient(165deg, #8b5cf6, #6636cb);
+  border: 1px solid #cbacff7a;
+  box-shadow: 0 3px 24px #8b5cf652;
+}
+.forest .stage .dark:hover {
+  background: #6440c8;
+}
+.forest .stage .composer {
+  margin: 18px auto 0;
+  background: #19172cbb;
+  max-width: 480px;
+  width: 100%;
+}
+.forest .stage .composer .primary {
+  background: var(--cream);
+  color: #1f3d2b;
+}
+.forest .stage > .row {
+  justify-content: center;
+}
+.forest .float-card {
+  background: linear-gradient(145deg, #fbf5e7, #e8dcc4);
+}
+.forest .gauge {
+  background: linear-gradient(150deg, #8b5cf6, #5c23c6 70%);
+  color: #fff9ed;
+  border-color: #cbb0ff85;
+  box-shadow: 0 10px 45px #6437c258;
+}
+.forest .gauge:hover {
+  background: #6731d4;
+  color: white;
+}
+.forest .dial:before {
+  background: conic-gradient(
+    from 270deg,
+    #fff9ed var(--progress),
+    #ffffff38 var(--progress)
+  );
+}
+.forest .timing i {
+  background: #8b5cf6;
+}
+.forest .timing i:nth-child(2) {
+  background: #5424b3;
+}
+.forest .timing i:nth-child(3) {
+  background: #aa84fc;
+}
+.forest .timing i:last-child {
+  background: #7650b0;
+}
+@media (max-width: 760px) {
+  .forest .coral-home .stage {
+    padding: 30px 5% 72px;
+  }
+  .forest .center h2 {
+    font-size: clamp(30px, 9vw, 48px);
+  }
+  .forest .stage .center {
+    padding-top: 164px;
+  }
+  .forest .stage .stageTop {
+    gap: 9px;
+  }
+}
