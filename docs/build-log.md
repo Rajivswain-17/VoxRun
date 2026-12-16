@@ -1,5 +1,16 @@
 # VoxRun build log
 
+## 2026-12-16 — Steps 2.4 through 2.9 — When Redis accepts a job and the relay dies
+
+**2.4 and 2.5.** We observed a waiting BullMQ job containing only a run ID. A separate Node worker completed the simulated task while Express was stopped. The simulation changes a database status and makes no paid calls.
+
+**2.6 and 2.7.** We saved the run and its dispatch in one SQL statement. A forced check constraint violation returned HTTP 500 and left both table counts unchanged. Repeated schema initialization produced one scheduling row for a legacy pending run.
+
+**2.8.** In the first isolated Docker test, POST returned 201 with Redis offline. Run `cf4ff8eb-d7c0-413c-9b6d-a8dbd8603987` was pending at 03:15:09.811 UTC. With Express down, the relay published dispatch `49f59956-939c-4541-804a-4b8f217cedcb` at 03:15:16.262 UTC. GET after restart showed completed.
+
+For run `7c1e860c-231e-45e2-bad8-02d604cca1fb`, the relay exited after Redis accepted dispatch `ef9ab3d8-5bd8-4c04-9bb9-b3ff104657d3`. The worker finished before the database recorded publication. Attempt two acknowledged the same dispatch at 03:15:24.778 UTC. A second job with a fresh ID left PostgreSQL row version 755 unchanged.
+
+**2.9.** TypeScript and Redis checks passed. Both Docker test runs passed. One healthy sample took 116 ms from creation to publication with 250 ms idle polling. The five-second claim allows retry after the three-second queue command timeout. Each test wait allows 20 seconds for recovery. These are local settings and observations. How should we recover a published job lost from Redis or one that exhausts retries? See the [study guide](phase-2.md).
 
 ## 2026-12-15 — Step 2.3 — Connecting TypeScript to Redis
 
