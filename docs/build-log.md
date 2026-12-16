@@ -1,5 +1,13 @@
 # VoxRun build log
 
+## 2026-12-16 — Step 3.1 — Can a late job restart a completed run?
+
+We defined five states in a standalone TypeScript module. A pending run can start or be cancelled. A running run can complete, fail or be cancelled. These three outcomes are final. A retry keeps the run running.
+
+The TypeScript check and all 27 tests passed without Docker. The tests cover all 25 state pairs, an old job trying to restart a completed run, and unknown state names. Run `npm run test:lifecycle` to repeat them.
+
+The Phase 2 simulation still writes pending directly to completed. These tests exercise the new rules in memory. How will the workflow engine ensure that the stored state still matches the worker's expected state at write time?
+
 ## 2026-12-16 — Steps 2.4 through 2.9 — When Redis accepts a job and the relay dies
 
 **2.4 and 2.5.** We observed a waiting BullMQ job containing only a run ID. A separate Node worker completed the simulated task while Express was stopped. The simulation changes a database status and makes no paid calls.
