@@ -27,10 +27,11 @@ With Docker Desktop running and the Phase 1 .env present, run these in the repo 
 
 ```powershell
 npm run check
+docker compose up -d --wait db
 npm test
 ```
 
-The test creates and removes its own Compose project and volumes. The 23514 error is deliberate. It proves a failed outbox insert leaves no extra run. The test checks the row counts before continuing.
+The dispatch test creates and removes its own Compose project and volumes. The 23514 error is deliberate. It proves a failed outbox insert leaves no extra run. The test checks the row counts before continuing. Since Step 3.2, the suite also uses a temporary schema inside the local PostgreSQL service and rolls it back.
 
 ## Watch it manually
 

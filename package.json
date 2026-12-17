@@ -10,7 +10,9 @@
     "start": "node --env-file=.env src/server.ts",
     "relay": "node --env-file=.env src/relay.ts",
     "worker": "node --env-file=.env src/worker.ts",
-    "test": "node --env-file=.env --test tests/dispatch.test.mjs",
+    "test": "node --env-file=.env --test tests/run-lifecycle.test.mjs tests/dispatch.test.mjs tests/run-steps.test.mjs",
+    "test:lifecycle": "node --test tests/run-lifecycle.test.mjs",
+    "test:steps": "node --env-file=.env --test tests/run-steps.test.mjs",
     "check:redis": "node src/check-redis.ts",
     "check": "tsc --noEmit"
   },

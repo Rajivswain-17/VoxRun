@@ -21,3 +21,24 @@ CREATE INDEX IF NOT EXISTS outbox_due ON outbox (available_at, id)
 INSERT INTO outbox (run_id)
 SELECT id FROM runs WHERE status = 'pending'
 ON CONFLICT (run_id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS run_steps (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  run_id uuid NOT NULL REFERENCES runs(id),
+  step_name text NOT NULL CHECK (step_name ~ '[^[:space:]]'),
+  step_order integer NOT NULL CHECK (step_order > 0),
+  status text NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'running', 'completed', 'failed', 'cancelled')),
+  input jsonb,
+  output jsonb,
+  attempts integer NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+  error text,
+  started_at timestamptz,
+  completed_at timestamptz,
+  UNIQUE (run_id, step_name),
+  UNIQUE (run_id, step_order),
+  CHECK (status <> 'completed' OR (
+    output IS NOT NULL AND output <> 'null'::jsonb AND completed_at IS NOT NULL
+  )),
+  CHECK (completed_at >= started_at)
+);
