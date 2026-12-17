@@ -1,5 +1,13 @@
 # VoxRun build log
 
+## 2026-12-18 — Step 3.3 — A predictable five-step research plan
+
+How can two attempts agree on what comes next? Version 1 defines search, extract, analyze, summarize and generate_report in one list. Each step after search uses the previous step's output label as its input. The planner accepts the topic already validated by the API.
+
+For “Solar energy in India” the preview showed five steps, starting with the topic and ending with a report label. No research ran. All three tests in `npm run test:workflow` passed. They checked the exact plan, repeatability and independent step objects for different requests. TypeScript and all 27 lifecycle tests also passed.
+
+Step 3.4 will need to supply actual simulated values for these labels. How should the executor handle a missing result?
+
 ## 2026-12-17 — Step 3.2 — Can a run keep separate records for each step?
 
 The run status alone cannot tell us which results are available. We added `run_steps` with a foreign key to `runs`. Step names and positions are unique within each run. A completed step needs a completion time and a usable JSON result.
