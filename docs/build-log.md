@@ -1,5 +1,15 @@
 # VoxRun build log
 
+## 2026-12-17 — Step 3.2 — Can a run keep separate records for each step?
+
+The run status alone cannot tell us which results are available. We added `run_steps` with a foreign key to `runs`. Step names and positions are unique within each run. A completed step needs a completion time and a usable JSON result.
+
+In PostgreSQL 17, a simulated search retained its output while the next step stayed pending. Another run could use the same search name and position. Applying the schema twice preserved the records. PostgreSQL rejected duplicate names and positions, missing parents, invalid values, and both SQL and JSON null results for completed steps.
+
+Run `docker compose up -d --wait db` followed by `npm run test:steps`. The test uses a separate schema in a transaction. The full suite passed 41 tests and the cleanup check found zero leftover test schemas.
+
+The worker still performs the Phase 2 simulation. Which inputs and outputs should the simulated workflow define in Step 3.3?
+
 ## 2026-12-16 — Step 3.1 — Can a late job restart a completed run?
 
 We defined five states in a standalone TypeScript module. A pending run can start or be cancelled. A running run can complete, fail or be cancelled. These three outcomes are final. A retry keeps the run running.
