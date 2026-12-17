@@ -122,6 +122,11 @@ test('durable dispatch across API and relay crashes', async t => {
     }, 'published and completed ' + id);
   }
   console.log('API offline', await completed(run.id));
+  await until(async () => await job.getState() === 'completed', 'worker result');
+  const finished = await queue.getJob(pending.id);
+  assert.deepEqual(finished.returnvalue.steps, [
+    'search', 'extract', 'analyze', 'summarize', 'generate_report',
+  ]);
   await completed(legacy.rows[0].id);
   await stop(relay);
   server = await api();

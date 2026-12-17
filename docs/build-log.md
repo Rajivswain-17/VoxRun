@@ -1,5 +1,15 @@
 # VoxRun build log
 
+## 2026-12-18 — Step 3.4 — Executing the simulated workflow
+
+Step 3.3 gave us labels. We needed to pass the actual output of each simulated handler to the next one. A run for “Solar energy in India” visited search, extract, analyze, summarize and generate_report in order. The simulated report contained the original topic.
+
+The worker claims a pending run and completes it in one transaction. Running is an intermediate state inside that transaction. Other connections see the committed result. This holds a row lock during the short local simulation. Future network calls will require shorter transactions. A failure rolls back the claim and a retry starts from scratch. Step values live in memory and the queue receives only the completed step names.
+
+All 38 offline tests passed, including eight in `npm run test:executor`. A scripted database client checked the commit, duplicate skip and rollback paths. An extraction error or blank result stopped the chain before analysis. The TypeScript check passed. The new assertion in the Docker dispatch test still needs live verification.
+
+Next question for Step 3.5 — how can we commit each step independently so a later failure leaves its predecessors intact?
+
 ## 2026-12-18 — Step 3.3 — A predictable five-step research plan
 
 How can two attempts agree on what comes next? Version 1 defines search, extract, analyze, summarize and generate_report in one list. Each step after search uses the previous step's output label as its input. The planner accepts the topic already validated by the API.
