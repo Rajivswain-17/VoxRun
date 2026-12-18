@@ -1,8 +1,14 @@
 import { createResearchWorkflow } from './workflow.ts';
 
-type PlannedStep = ReturnType<typeof createResearchWorkflow>['steps'][number];
+export type PlannedStep = ReturnType<typeof createResearchWorkflow>['steps'][number];
 type StepHandler = (input: string) => string | Promise<string>;
-type StepHandlers = Record<PlannedStep['name'], StepHandler>;
+export type StepHandlers = Record<PlannedStep['name'], StepHandler>;
+
+export class InvalidOutput extends Error {}
+
+export type StepRunner = (
+  step: PlannedStep, input: string, version: number, perform: () => Promise<string>, last: boolean,
+) => Promise<string>;
 
 type CompletedStep = {
   name: PlannedStep['name'];
@@ -19,7 +25,11 @@ export const simulatedHandlers: StepHandlers = {
   generate_report: (summary) => `Simulated report\n\n${summary}`,
 };
 
-export async function executeResearch(topic: string, handlers: StepHandlers = simulatedHandlers) {
+export async function executeResearch(
+  topic: string,
+  handlers: StepHandlers = simulatedHandlers,
+  runStep: StepRunner = (_step, _input, _version, perform) => perform(),
+) {
   const workflow = createResearchWorkflow(topic);
   const steps: CompletedStep[] = [];
   let previousStep: PlannedStep | undefined;
@@ -30,15 +40,16 @@ export async function executeResearch(topic: string, handlers: StepHandlers = si
       throw new Error(`Invalid workflow dependency or input for ${step.name}`);
     }
 
-    const handler = handlers[step.name];
-    if (typeof handler !== 'function') {
-      throw new Error(`Missing handler for ${step.name}`);
-    }
-
-    const output = await handler(input);
-    if (typeof output !== 'string' || output.trim() === '') {
-      throw new Error(`Missing or blank output from ${step.name}`);
-    }
+    // A durable runner may return a saved result without calling the handler.
+    const output = await runStep(step, input, workflow.version, async () => {
+      const handler = handlers[step.name];
+      if (typeof handler !== 'function') throw new Error(`Missing handler for ${step.name}`);
+      const value = await handler(input);
+      if (typeof value !== 'string' || !value.trim()) {
+        throw new InvalidOutput(`Missing or blank output from ${step.name}`);
+      }
+      return value;
+    }, step.order === workflow.steps.length);
 
     steps.push({ name: step.name, order: step.order, input, output });
     previousStep = step;
