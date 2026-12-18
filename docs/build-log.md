@@ -1,5 +1,21 @@
 # VoxRun build log
 
+## 2026-12-19 — Phase 3 recovery experiment
+
+**3.5 — Persistence.** The original worker kept the whole simulation in a single transaction. We first ran that baseline with Docker and all 52 tests passed. We then moved the transaction boundary to one step at a time. A deliberately rejected analysis write left two committed outputs. Retrying finished the remaining work without rewriting those rows.
+
+**3.6 — Reuse.** A checkpoint needs a matching name, position, workflow version and input plus a usable output. The recovery test compares saved row versions as well as values. This catches repeat writes that produce identical strings. A deliberately stale workflow version caused a terminal failure.
+
+**3.7 — Retries.** We chose three committed attempts per step for temporary errors. We stored a retry deadline in PostgreSQL so another delivery could not bypass the delay. In the final test, the two gaps measured 1,033 and 2,037 ms. A permanent failure and missing output each stopped after one attempt. Exhaustion ended after three. The tests checked both PostgreSQL status and the failed BullMQ job.
+
+**3.8 — Crash experiment.** Our first recovery test timed out after 20 seconds. The earlier worker shared a queue-wide stall check with a 30-second default interval. We gave the crash fixture a separate queue and set both test workers to check every 500 ms. Production intervals stayed unchanged.
+
+For fixture run `816a06df-337f-4703-9e87-8afc7254e48e`, a Node process exited with code 43 during summarize. PostgreSQL retained search, extract and analyze. BullMQ redelivered the job. The replacement called only summarize and generate_report. The run completed and a duplicate delivery left the records unchanged.
+
+**3.9 — Verification.** The TypeScript check and all 60 tests passed. Research was simulated. PostgreSQL, Redis, BullMQ, process termination and recovery were real. See the [Phase 3 study guide](phase-3.md) for the commands.
+
+**Open questions.** How should we protect long external calls without holding row locks? What happens when a provider finishes but the process dies before commit? What should reconcile runs after transport retries are exhausted?
+
 ## 2026-12-18 — Step 3.4 — Executing the simulated workflow
 
 Step 3.3 gave us labels. We needed to pass the actual output of each simulated handler to the next one. A run for “Solar energy in India” visited search, extract, analyze, summarize and generate_report in order. The simulated report contained the original topic.
