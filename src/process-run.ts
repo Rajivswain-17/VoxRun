@@ -1,35 +1,50 @@
+import { setTimeout as sleep } from 'node:timers/promises';
+import { UnrecoverableError } from 'bullmq';
 import type { Pool } from 'pg';
-import { executeResearch } from './executor.ts';
-import { transitionRun } from './run-lifecycle.ts';
+import { attemptStep } from './checkpoints.ts';
+import { executeResearch, type StepHandlers, type StepRunner } from './executor.ts';
 
-// Only the quick, local simulation runs inside this transaction.
-// Future network calls will need durable claims and separate checkpoints.
-export async function processRun(db: Pool, runId: string, execute = executeResearch) {
-  const client = await db.connect();
-  try {
-    await client.query('BEGIN');
-    const claim = await client.query<{ topic: string }>(
-      "UPDATE runs SET status = $2 WHERE id = $1 AND status = 'pending' RETURNING topic",
-      [runId, transitionRun('pending', 'running')],
-    );
-    const run = claim.rows[0];
-    if (!run) {
-      await client.query('ROLLBACK');
-      return null;
+class RunStopped extends Error {}
+
+export async function processRun(db: Pool, runId: string, handlers?: StepHandlers) {
+  const run = await db.query(
+    "SELECT topic FROM runs WHERE id = $1 AND status IN ('pending', 'running')", [runId],
+  );
+  if (!run.rows.length) return null;
+
+  const runStep: StepRunner = async (step, input, version, perform, last) => {
+    while (true) {
+      const client = await db.connect();
+      let result;
+      try {
+        await client.query('BEGIN');
+        result = await attemptStep(client, runId, step, input, version, perform, last);
+        await client.query('COMMIT');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
+
+      // Never sleep or tell BullMQ about a permanent failure before commit.
+      if (result.kind === 'retry') {
+        await sleep(result.delay);
+        continue;
+      }
+      if (result.kind === 'skip') throw new RunStopped();
+      if (result.kind === 'failed') {
+        throw new UnrecoverableError(`${step.name}: ${result.reason}`);
+      }
+      console.log(runId, step.name, result.kind);
+      return result.output;
     }
+  };
 
-    const result = await execute(run.topic);
-    const completed = await client.query(
-      "UPDATE runs SET status = $2 WHERE id = $1 AND status = 'running'",
-      [runId, transitionRun('running', 'completed')],
-    );
-    if (completed.rowCount !== 1) throw new Error('Run could not be completed');
-    await client.query('COMMIT');
-    return result;
+  try {
+    return await executeResearch(run.rows[0].topic, handlers, runStep);
   } catch (error) {
-    await client.query('ROLLBACK');
+    if (error instanceof RunStopped) return null;
     throw error;
-  } finally {
-    client.release();
   }
 }
