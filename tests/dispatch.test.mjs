@@ -162,5 +162,45 @@ test('durable dispatch across API and relay crashes', async t => {
   console.log('Healthy publish delay in ms', done.published_at - done.created_at);
   await stop(replacement);
   await stop(worker);
+  await t.test('independent workers share the queue', async () => {
+    const first = start('src/worker.ts');
+    const second = start('src/worker.ts');
+    const workers = [first, second];
+    assert.notEqual(first.pid, second.pid);
+    await until(() => workers.every(w => w.output.includes('Worker ready')), 'two workers');
+
+    // Hold one row so even a fast local simulation must overlap the second job.
+    const blocked = await (await post('Blocked research fixture')).json();
+    const lock = await db.connect();
+    let other;
+    let busy;
+    let publisher;
+    try {
+      await lock.query('BEGIN');
+      await lock.query('SELECT id FROM runs WHERE id = $1 FOR UPDATE', [blocked.id]);
+      publisher = start('src/relay.ts');
+      busy = await until(() => workers.find(w => w.output.includes(blocked.id + ' started')), 'first pickup');
+      other = await (await post('Independent research fixture')).json();
+      const free = workers.find(w => w !== busy);
+      await completed(other.id);
+      await until(() => free.output.includes(other.id + ' simulation completed'), 'second worker completion');
+      assert.equal((await state(blocked.id)).status, 'pending');
+      console.log('Independent progress', busy.pid, 'blocked while', free.pid, 'finished');
+    } finally {
+      await lock.query('ROLLBACK');
+      lock.release();
+    }
+    await completed(blocked.id);
+    await until(() => busy.output.includes(blocked.id + ' simulation completed'), 'first worker completion');
+    for (const run of [blocked, other]) {
+      const rows = await db.query(
+        'SELECT status, attempts FROM run_steps WHERE run_id = $1 ORDER BY step_order', [run.id],
+      );
+      assert.equal(rows.rowCount, 5);
+      assert.ok(rows.rows.every(row => row.status === 'completed' && row.attempts === 1));
+    }
+    await stop(publisher);
+    await Promise.all(workers.map(stop));
+  });
   await t.test('workflow recovery', child => verifyRecovery(child, { db, queue, start, until }));
 });
