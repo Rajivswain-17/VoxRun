@@ -42,3 +42,6 @@ CREATE TABLE IF NOT EXISTS run_steps (
   )),
   CHECK (completed_at >= started_at)
 );
+
+-- Existing Phase 3.2 databases also need the durable retry deadline.
+ALTER TABLE run_steps ADD COLUMN IF NOT EXISTS retry_at timestamptz;

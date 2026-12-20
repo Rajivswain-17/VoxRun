@@ -1,16 +1,19 @@
 import { Worker } from 'bullmq';
 import { db } from './db.ts';
+import { processRun } from './process-run.ts';
 import { queueName } from './queue.ts';
 import { redisConnection } from './redis.ts';
 
 const worker = new Worker<{ runId: string }>(queueName, async job => {
   const { runId } = job.data;
-  // The entire simulated task is one database write. Only one delivery can win.
-  const result = await db.query(
-    "UPDATE runs SET status = 'completed' WHERE id = $1 AND status = 'pending'",
-    [runId],
-  );
-  console.log(runId, result.rowCount ? 'simulation completed' : 'skipped (no pending run)');
+  const result = await processRun(db, runId);
+  if (!result) {
+    console.log(runId, 'skipped (no pending run)');
+    return;
+  }
+  const steps = result.steps.map(step => step.name);
+  console.log(runId, 'simulation completed', steps.join(' -> '));
+  return { steps };
 }, { connection: { ...redisConnection, maxRetriesPerRequest: null } });
 
 worker.on('error', error => console.error('Worker error', error.message));
