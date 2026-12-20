@@ -1,5 +1,13 @@
 # VoxRun build log
 
+## 2026-12-20 — Step 4.1 — Can a second run finish while the first waits?
+
+The existing worker could already run in more than one process. We made its single job slot explicit and logged the local process number so we could tell which process took each run.
+
+Fast simulations can finish before a second worker gets a job. The [controlled experiment](phase-4.md) held a PostgreSQL row lock on run A before publishing it. Process 13104 waited while process 2724 completed run B. After the test released the lock, A completed. Both runs had five completed rows with one committed attempt each.
+
+TypeScript and all 61 tests passed with local Docker services. The two Node processes ran on one machine. Process numbers can change after restart. How should we identify a specific worker instance across machines?
+
 ## 2026-12-19 — Phase 3 recovery experiment
 
 **3.5 — Persistence.** The original worker kept the whole simulation in a single transaction. We first ran that baseline with Docker and all 52 tests passed. We then moved the transaction boundary to one step at a time. A deliberately rejected analysis write left two committed outputs. Retrying finished the remaining work without rewriting those rows.
