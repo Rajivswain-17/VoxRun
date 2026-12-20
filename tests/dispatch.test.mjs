@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:net';
 import test from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { verifyRecovery } from './recovery.mjs';
 
 async function freePort() {
   const server = createServer().listen(0, '127.0.0.1');
@@ -122,6 +123,11 @@ test('durable dispatch across API and relay crashes', async t => {
     }, 'published and completed ' + id);
   }
   console.log('API offline', await completed(run.id));
+  await until(async () => await job.getState() === 'completed', 'worker result');
+  const finished = await queue.getJob(pending.id);
+  assert.deepEqual(finished.returnvalue.steps, [
+    'search', 'extract', 'analyze', 'summarize', 'generate_report',
+  ]);
   await completed(legacy.rows[0].id);
   await stop(relay);
   server = await api();
@@ -138,7 +144,7 @@ test('durable dispatch across API and relay crashes', async t => {
   assert.equal(lost.published_at, null);
   assert.equal(lost.attempts, 1);
   assert.ok(await queue.getJob(before.id));
-  start('src/relay.ts');
+  const replacement = start('src/relay.ts');
   const recovered = await completed(second.id);
   console.log('Relay recovered', second.id, recovered);
   assert.equal(recovered.id, before.id);
@@ -154,4 +160,7 @@ test('durable dispatch across API and relay crashes', async t => {
   const done = await completed(normal.id);
   assert.equal(done.attempts, 1);
   console.log('Healthy publish delay in ms', done.published_at - done.created_at);
+  await stop(replacement);
+  await stop(worker);
+  await t.test('workflow recovery', child => verifyRecovery(child, { db, queue, start, until }));
 });
